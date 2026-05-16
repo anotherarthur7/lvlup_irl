@@ -30,35 +30,87 @@ class DashboardPage
         context,
       ),
 
-      floatingActionButton:
-          AnimatedOpacity(
-        duration: const Duration(
-          milliseconds: 200,
-        ),
-        opacity: 0.88,
-        child:
-            FloatingActionButton.extended(
-          onPressed: () async {
-            await Navigator.pushNamed(
-              context,
-              '/add-activity',
-            );
+      floatingActionButtonLocation:
+          FloatingActionButtonLocation
+              .centerFloat,
 
-            if (context.mounted) {
-              context
-                  .read<
-                      DashboardBloc>()
-                  .add(
-                    const LoadDashboardEvent(),
+      floatingActionButton: Padding(
+        padding:
+            const EdgeInsets.symmetric(
+          horizontal: 20,
+        ),
+        child: Row(
+          mainAxisAlignment:
+              MainAxisAlignment
+                  .spaceBetween,
+          children: [
+            AnimatedOpacity(
+              duration:
+                  const Duration(
+                milliseconds: 200,
+              ),
+              opacity: 0.82,
+              child:
+                  FloatingActionButton.extended(
+                heroTag:
+                    'progress_notes',
+                backgroundColor:
+                    Theme.of(context)
+                        .colorScheme
+                        .surface,
+                foregroundColor:
+                    Theme.of(context)
+                        .colorScheme
+                        .onSurface,
+                onPressed: () {
+                  Navigator.pushNamed(
+                    context,
+                    '/add-progress-note',
                   );
-            }
-          },
-          icon: const Icon(
-            Icons.add,
-          ),
-          label: const Text(
-            'Активность',
-          ),
+                },
+                icon: const Icon(
+                  Icons.note_add,
+                ),
+                label: const Text(
+                  'Заметка',
+                ),
+              ),
+            ),
+
+            AnimatedOpacity(
+              duration:
+                  const Duration(
+                milliseconds: 200,
+              ),
+              opacity: 0.88,
+              child:
+                  FloatingActionButton.extended(
+                heroTag:
+                    'add_activity',
+                onPressed: () async {
+                  await Navigator.pushNamed(
+                    context,
+                    '/add-activity',
+                  );
+
+                  if (context.mounted) {
+                    context
+                        .read<
+                            DashboardBloc>()
+                        .add(
+                          const LoadDashboardEvent(),
+                        );
+                  }
+                },
+                icon: const Icon(
+                  Icons.add,
+                ),
+                label: const Text(
+                  'Активность',
+                ),
+              ),
+            ),
+          ],
         ),
       ),
 
@@ -226,57 +278,16 @@ class DashboardPage
           },
         ),
 
-        BlocBuilder<
-            DashboardBloc,
-            DashboardState>(
-          builder: (
-            context,
-            state,
-          ) {
-            if (state
-                is! DashboardLoaded) {
-              return const SizedBox
-                  .shrink();
-            }
-
-            final hours =
-                state.todayTotal ~/
-                    60;
-
-            final minutes =
-                state.todayTotal %
-                    60;
-
-            return Padding(
-              padding:
-                  const EdgeInsets.only(
-                right: 20,
-              ),
-              child: Center(
-                child:
-                    AnimatedSwitcher(
-                  duration:
-                      const Duration(
-                    milliseconds:
-                        250,
-                  ),
-                  child: Text(
-                    key: ValueKey(
-                      state.todayTotal,
-                    ),
-                    hours > 0
-                        ? '$hours ч $minutes мин'
-                        : '$minutes мин',
-                    style:
-                        const TextStyle(
-                      fontSize: 15,
-                      fontWeight:
-                          FontWeight
-                              .w600,
-                    ),
-                  ),
-                ),
-              ),
+        IconButton(
+          tooltip:
+              'История прогресса',
+          icon: const Icon(
+            Icons.history,
+          ),
+          onPressed: () {
+            Navigator.pushNamed(
+              context,
+              '/progress-notes',
             );
           },
         ),

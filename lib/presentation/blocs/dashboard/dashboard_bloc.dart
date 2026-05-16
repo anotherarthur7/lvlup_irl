@@ -1,112 +1,175 @@
-// ============================================================================
-// Файл: lib/presentation/blocs/dashboard/dashboard_bloc.dart
-// Назначение: BLoC для dashboard экрана
-// ============================================================================
+// lib/presentation/blocs/dashboard/dashboard_bloc.dart
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../domain/entities/activity.dart';
 import '../../../domain/entities/time_entry.dart';
+import '../../../domain/entities/progress_note.dart';
 
 import '../../../domain/repositories/activity_repository.dart';
 import '../../../domain/repositories/time_entry_repository.dart';
+import '../../../domain/repositories/progress_note_repository.dart';
 
 // ============================================================================
 // EVENTS
 // ============================================================================
 
-abstract class DashboardEvent extends Equatable {
+abstract class DashboardEvent
+    extends Equatable {
   const DashboardEvent();
 
   @override
   List<Object?> get props => [];
 }
 
-class LoadDashboardEvent extends DashboardEvent {
+class LoadDashboardEvent
+    extends DashboardEvent {
   const LoadDashboardEvent();
 }
 
-class RefreshDashboardEvent extends DashboardEvent {
+class RefreshDashboardEvent
+    extends DashboardEvent {
   const RefreshDashboardEvent();
 }
 
-class AddTimeEntryEvent extends DashboardEvent {
+class AddTimeEntryEvent
+    extends DashboardEvent {
   final TimeEntry entry;
 
-  const AddTimeEntryEvent(this.entry);
+  const AddTimeEntryEvent(
+    this.entry,
+  );
 
   @override
-  List<Object?> get props => [entry];
+  List<Object?> get props => [
+        entry,
+      ];
 }
 
-class DeleteTimeEntryEvent extends DashboardEvent {
+class DeleteTimeEntryEvent
+    extends DashboardEvent {
   final String entryId;
 
-  const DeleteTimeEntryEvent(this.entryId);
+  const DeleteTimeEntryEvent(
+    this.entryId,
+  );
 
   @override
-  List<Object?> get props => [entryId];
+  List<Object?> get props => [
+        entryId,
+      ];
 }
 
-class CreateActivityEvent extends DashboardEvent {
+class CreateActivityEvent
+    extends DashboardEvent {
   final Activity activity;
 
-  const CreateActivityEvent(this.activity);
+  const CreateActivityEvent(
+    this.activity,
+  );
 
   @override
-  List<Object?> get props => [activity];
+  List<Object?> get props => [
+        activity,
+      ];
 }
 
-class UpdateActivityEvent extends DashboardEvent {
+class UpdateActivityEvent
+    extends DashboardEvent {
   final Activity activity;
 
-  const UpdateActivityEvent(this.activity);
+  const UpdateActivityEvent(
+    this.activity,
+  );
 
   @override
-  List<Object?> get props => [activity];
+  List<Object?> get props => [
+        activity,
+      ];
 }
 
-class DeleteActivityEvent extends DashboardEvent {
+class DeleteActivityEvent
+    extends DashboardEvent {
   final String activityId;
 
-  const DeleteActivityEvent(this.activityId);
+  const DeleteActivityEvent(
+    this.activityId,
+  );
 
   @override
-  List<Object?> get props => [activityId];
+  List<Object?> get props => [
+        activityId,
+      ];
+}
+
+class AddProgressNoteEvent
+    extends DashboardEvent {
+  final ProgressNote note;
+
+  const AddProgressNoteEvent(
+    this.note,
+  );
+
+  @override
+  List<Object?> get props => [
+        note,
+      ];
+}
+
+class DeleteProgressNoteEvent
+    extends DashboardEvent {
+  final String noteId;
+
+  const DeleteProgressNoteEvent(
+    this.noteId,
+  );
+
+  @override
+  List<Object?> get props => [
+        noteId,
+      ];
 }
 
 // ============================================================================
 // STATES
 // ============================================================================
 
-abstract class DashboardState extends Equatable {
+abstract class DashboardState
+    extends Equatable {
   const DashboardState();
 
   @override
   List<Object?> get props => [];
 }
 
-class DashboardInitial extends DashboardState {
+class DashboardInitial
+    extends DashboardState {
   const DashboardInitial();
 }
 
-class DashboardLoading extends DashboardState {
+class DashboardLoading
+    extends DashboardState {
   const DashboardLoading();
 }
 
-class DashboardLoaded extends DashboardState {
-  final List<Activity> activities;
+class DashboardLoaded
+    extends DashboardState {
+  final List<Activity>
+      activities;
 
-  /// renamed from "entries"
-  /// this matches your tests now
-  final List<TimeEntry> todayEntries;
+  final List<TimeEntry>
+      todayEntries;
+
+  final List<ProgressNote>
+      progressNotes;
 
   final int todayTotal;
 
   const DashboardLoaded({
     required this.activities,
     required this.todayEntries,
+    required this.progressNotes,
     required this.todayTotal,
   });
 
@@ -114,33 +177,48 @@ class DashboardLoaded extends DashboardState {
   List<Object?> get props => [
         activities,
         todayEntries,
+        progressNotes,
         todayTotal,
       ];
 }
 
-class DashboardError extends DashboardState {
+class DashboardError
+    extends DashboardState {
   final String message;
 
-  const DashboardError(this.message);
+  const DashboardError(
+    this.message,
+  );
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [
+        message,
+      ];
 }
 
 // ============================================================================
 // BLOC
 // ============================================================================
 
-class DashboardBloc
-    extends Bloc<DashboardEvent, DashboardState> {
-  final ActivityRepository activityRepository;
+class DashboardBloc extends Bloc<
+    DashboardEvent,
+    DashboardState> {
+  final ActivityRepository
+      activityRepository;
 
-  final TimeEntryRepository timeEntryRepository;
+  final TimeEntryRepository
+      timeEntryRepository;
+
+  final ProgressNoteRepository
+      progressNoteRepository;
 
   DashboardBloc({
     required this.activityRepository,
     required this.timeEntryRepository,
-  }) : super(const DashboardInitial()) {
+    required this.progressNoteRepository,
+  }) : super(
+          const DashboardInitial(),
+        ) {
     on<LoadDashboardEvent>(
       _onLoadDashboard,
     );
@@ -151,6 +229,10 @@ class DashboardBloc
 
     on<AddTimeEntryEvent>(
       _onAddTimeEntry,
+    );
+
+    on<DeleteTimeEntryEvent>(
+      _onDeleteTimeEntry,
     );
 
     on<CreateActivityEvent>(
@@ -165,77 +247,84 @@ class DashboardBloc
       _onDeleteActivity,
     );
 
-    on<DeleteTimeEntryEvent>(
-      _onDeleteTimeEntry,
+    on<AddProgressNoteEvent>(
+      _onAddProgressNote,
+    );
+
+    on<DeleteProgressNoteEvent>(
+  _onDeleteProgressNote,
+);
+  }
+
+  // ==========================================================================
+  // LOAD
+  // ==========================================================================
+
+  Future<void>
+      _onLoadDashboard(
+    LoadDashboardEvent event,
+    Emitter<DashboardState> emit,
+  ) async {
+    emit(
+      const DashboardLoading(),
+    );
+
+    await _loadDashboardData(
+      emit,
+    );
+  }
+
+  Future<void>
+      _onRefreshDashboard(
+    RefreshDashboardEvent event,
+    Emitter<DashboardState> emit,
+  ) async {
+    await _loadDashboardData(
+      emit,
     );
   }
 
   // ==========================================================================
-  // LOAD DASHBOARD
-  // ==========================================================================
-
-  Future<void> _onLoadDashboard(
-    LoadDashboardEvent event,
-    Emitter<DashboardState> emit,
-  ) async {
-    emit(const DashboardLoading());
-
-    await _loadDashboardData(emit);
-  }
-
-  // ==========================================================================
-  // REFRESH DASHBOARD
-  // ==========================================================================
-
-  Future<void> _onRefreshDashboard(
-    RefreshDashboardEvent event,
-    Emitter<DashboardState> emit,
-  ) async {
-    await _loadDashboardData(emit);
-  }
-
-  // ==========================================================================
-  // ADD TIME ENTRY
+  // TIME ENTRIES
   // ==========================================================================
 
   Future<void> _onAddTimeEntry(
     AddTimeEntryEvent event,
     Emitter<DashboardState> emit,
   ) async {
-    final result =
-        await timeEntryRepository.addEntry(
-      event.entry,
-    );
+    try {
+      await timeEntryRepository
+          .addEntry(
+        event.entry,
+      );
 
-    await result.fold(
-      (failure) async {
-        emit(
-          DashboardError(
-            failure.toString(),
-          ),
-        );
-      },
-      (_) async {
-        await _loadDashboardData(emit);
-      },
-    );
+      await _loadDashboardData(
+        emit,
+      );
+    } catch (e) {
+      emit(
+        DashboardError(
+          'Failed to add entry: $e',
+        ),
+      );
+    }
   }
 
-  // ==========================================================================
-  // DELETE TIME ENTRY
-  // ==========================================================================
+  
 
-  Future<void> _onDeleteTimeEntry(
+  Future<void>
+      _onDeleteTimeEntry(
     DeleteTimeEntryEvent event,
     Emitter<DashboardState> emit,
   ) async {
     final result =
-        await timeEntryRepository.deleteEntry(
+        await timeEntryRepository
+            .deleteEntry(
       event.entryId,
     );
 
-    await result.fold(
-      (failure) async {
+    result.fold(
+      (failure) {
         emit(
           DashboardError(
             failure.toString(),
@@ -243,26 +332,30 @@ class DashboardBloc
         );
       },
       (_) async {
-        await _loadDashboardData(emit);
+        await _loadDashboardData(
+          emit,
+        );
       },
     );
   }
 
   // ==========================================================================
-  // CREATE ACTIVITY
+  // ACTIVITIES
   // ==========================================================================
 
-  Future<void> _onCreateActivity(
+  Future<void>
+      _onCreateActivity(
     CreateActivityEvent event,
     Emitter<DashboardState> emit,
   ) async {
     final result =
-        await activityRepository.addActivity(
+        await activityRepository
+            .addActivity(
       event.activity,
     );
 
-    await result.fold(
-      (failure) async {
+    result.fold(
+      (failure) {
         emit(
           DashboardError(
             failure.toString(),
@@ -270,16 +363,15 @@ class DashboardBloc
         );
       },
       (_) async {
-        await _loadDashboardData(emit);
+        await _loadDashboardData(
+          emit,
+        );
       },
     );
   }
 
-  // ==========================================================================
-  // UPDATE ACTIVITY
-  // ==========================================================================
-
-  Future<void> _onUpdateActivity(
+  Future<void>
+      _onUpdateActivity(
     UpdateActivityEvent event,
     Emitter<DashboardState> emit,
   ) async {
@@ -288,7 +380,9 @@ class DashboardBloc
         event.activity,
       );
 
-      await _loadDashboardData(emit);
+      await _loadDashboardData(
+        emit,
+      );
     } catch (e) {
       emit(
         DashboardError(
@@ -298,11 +392,8 @@ class DashboardBloc
     }
   }
 
-  // ==========================================================================
-  // DELETE ACTIVITY
-  // ==========================================================================
-
-  Future<void> _onDeleteActivity(
+  Future<void>
+      _onDeleteActivity(
     DeleteActivityEvent event,
     Emitter<DashboardState> emit,
   ) async {
@@ -312,11 +403,19 @@ class DashboardBloc
         event.activityId,
       );
 
-      await activityRepository.delete(
+      await progressNoteRepository
+          .deleteByActivity(
         event.activityId,
       );
 
-      await _loadDashboardData(emit);
+      await activityRepository
+          .delete(
+        event.activityId,
+      );
+
+      await _loadDashboardData(
+        emit,
+      );
     } catch (e) {
       emit(
         DashboardError(
@@ -327,68 +426,131 @@ class DashboardBloc
   }
 
   // ==========================================================================
-  // SHARED LOADER
+  // PROGRESS NOTES
   // ==========================================================================
 
-  Future<void> _loadDashboardData(
+  Future<void>
+    _onDeleteProgressNote(
+  DeleteProgressNoteEvent event,
+  Emitter<DashboardState> emit,
+) async {
+  try {
+    await progressNoteRepository
+        .deleteNote(
+      event.noteId,
+    );
+
+    await _loadDashboardData(
+      emit,
+    );
+  } catch (e) {
+    emit(
+      DashboardError(
+        'Failed to delete note: $e',
+      ),
+    );
+  }
+}
+
+  Future<void>
+      _onAddProgressNote(
+    AddProgressNoteEvent event,
     Emitter<DashboardState> emit,
   ) async {
     try {
-      final activitiesResult =
-          await activityRepository.getActivities();
+      await progressNoteRepository
+          .addNote(
+        event.note,
+      );
 
-      final entriesResult =
-          await timeEntryRepository.getEntries();
-
-      final todayTotalResult =
-          await timeEntryRepository.getTodayTotal();
-
-      await activitiesResult.fold(
-        (failure) async {
-          emit(
-            DashboardError(
-              failure.toString(),
-            ),
-          );
-        },
-        (activities) async {
-          await entriesResult.fold(
-            (failure) async {
-              emit(
-                DashboardError(
-                  failure.toString(),
-                ),
-              );
-            },
-            (entries) async {
-              await todayTotalResult.fold(
-                (failure) async {
-                  emit(
-                    DashboardError(
-                      failure.toString(),
-                    ),
-                  );
-                },
-                (todayTotal) async {
-                  emit(
-                    DashboardLoaded(
-                      activities: activities,
-                      todayEntries: entries,
-                      todayTotal: todayTotal,
-                    ),
-                  );
-                },
-              );
-            },
-          );
-        },
+      await _loadDashboardData(
+        emit,
       );
     } catch (e) {
       emit(
         DashboardError(
-          'Failed to load dashboard: $e',
+          'Failed to add progress note: $e',
         ),
       );
     }
   }
+
+  // ==========================================================================
+  // SHARED LOADER
+  // ==========================================================================
+
+Future<void>
+    _loadDashboardData(
+  Emitter<DashboardState> emit,
+) async {
+  try {
+    final activitiesResult =
+        await activityRepository
+            .getActivities();
+
+    final entriesResult =
+        await timeEntryRepository
+            .getEntries();
+
+    final notes =
+        await progressNoteRepository
+            .getNotes();
+
+    final todayTotalResult =
+        await timeEntryRepository
+            .getTodayTotal();
+
+    activitiesResult.fold(
+      (failure) {
+        emit(
+          DashboardError(
+            failure.toString(),
+          ),
+        );
+      },
+      (activities) {
+        entriesResult.fold(
+          (failure) {
+            emit(
+              DashboardError(
+                failure.toString(),
+              ),
+            );
+          },
+          (entries) {
+            todayTotalResult.fold(
+              (failure) {
+                emit(
+                  DashboardError(
+                    failure.toString(),
+                  ),
+                );
+              },
+              (todayTotal) {
+                emit(
+                  DashboardLoaded(
+                    activities:
+                        activities,
+                    todayEntries:
+                        entries,
+                    progressNotes:
+                        notes,
+                    todayTotal:
+                        todayTotal,
+                  ),
+                );
+              },
+            );
+          },
+        );
+      },
+    );
+  } catch (e) {
+    emit(
+      DashboardError(
+        'Failed to load dashboard: $e',
+      ),
+    );
+  }
+}
 }

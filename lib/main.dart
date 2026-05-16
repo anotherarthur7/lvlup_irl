@@ -7,8 +7,6 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'core/di/injection.dart';
 import 'core/themes/app_theme.dart';
 
-import 'services/supabase_service.dart';
-
 import 'presentation/blocs/dashboard/dashboard_bloc.dart';
 import 'presentation/blocs/theme/theme_cubit.dart';
 
@@ -23,11 +21,19 @@ import 'presentation/pages/stats/stats_page.dart';
 import 'data/models/activity_model.dart';
 import 'data/models/time_entry_model.dart';
 import 'data/models/user_settings_model.dart';
+import 'data/models/progress_note_model.dart';
+
+import 'presentation/pages/progress/add_progress_note_page.dart';
+import 'presentation/pages/progress/progress_notes_page.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   try {
+    // =========================================================================
+    // HIVE
+    // =========================================================================
+
     await Hive.initFlutter();
 
     // =========================================================================
@@ -52,6 +58,12 @@ void main() async {
       );
     }
 
+    if (!Hive.isAdapterRegistered(3)) {
+      Hive.registerAdapter(
+        ProgressNoteModelAdapter(),
+      );
+    }
+
     // =========================================================================
     // OPEN BOXES
     // =========================================================================
@@ -64,18 +76,35 @@ void main() async {
       );
     }
 
+    if (!Hive.isBoxOpen(
+      'activities',
+    )) {
+      await Hive.openBox<ActivityModel>(
+        'activities',
+      );
+    }
+
+    if (!Hive.isBoxOpen(
+      'time_entries',
+    )) {
+      await Hive.openBox<TimeEntryModel>(
+        'time_entries',
+      );
+    }
+
+    if (!Hive.isBoxOpen(
+      'progress_notes',
+    )) {
+      await Hive.openBox<ProgressNoteModel>(
+        'progress_notes',
+      );
+    }
+
     // =========================================================================
     // DEPENDENCIES
     // =========================================================================
 
     await setupDependencies();
-
-    // =========================================================================
-    // SUPABASE
-    // =========================================================================
-
-    await getIt<SupabaseService>()
-        .initialize();
   } catch (e) {
     debugPrint(
       'Critical initialization error: $e',
@@ -103,7 +132,8 @@ void main() async {
         ),
 
         BlocProvider(
-          create: (_) => ThemeCubit(),
+          create: (_) =>
+              ThemeCubit(),
         ),
       ],
       child: const LVLUPIRLApp(),
@@ -115,7 +145,8 @@ void main() async {
 // ERROR APP
 // ============================================================================
 
-class ErrorApp extends StatelessWidget {
+class ErrorApp
+    extends StatelessWidget {
   final String error;
 
   const ErrorApp({
@@ -124,7 +155,9 @@ class ErrorApp extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(
+    BuildContext context,
+  ) {
     return MaterialApp(
       home: Scaffold(
         body: Center(
@@ -181,7 +214,9 @@ class LVLUPIRLApp
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(
+    BuildContext context,
+  ) {
     return BlocBuilder<
         ThemeCubit,
         ThemeMode>(
@@ -201,7 +236,8 @@ class LVLUPIRLApp
           darkTheme:
               AppTheme.darkTheme,
 
-          themeMode: themeMode,
+          themeMode:
+              themeMode,
 
           initialRoute: '/',
 
@@ -239,6 +275,16 @@ class LVLUPIRLApp
               context,
             ) =>
                 const StatsPage(),
+
+                '/add-progress-note': (
+                  context,
+                ) =>
+                    const AddProgressNotePage(),
+
+                '/progress-notes': (
+                  context,
+                ) =>
+                    const ProgressNotesPage(),
           },
         );
       },
@@ -247,7 +293,7 @@ class LVLUPIRLApp
 }
 
 // ============================================================================
-// AUTH CHECK
+// APP ENTRY CHECK
 // ============================================================================
 
 class AuthCheck
@@ -257,7 +303,9 @@ class AuthCheck
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(
+    BuildContext context,
+  ) {
     final box =
         Hive.box<dynamic>(
       'app_settings',

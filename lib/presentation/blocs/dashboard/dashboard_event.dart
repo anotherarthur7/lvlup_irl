@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../domain/entities/activity.dart';
 import '../../../domain/entities/time_entry.dart';
+import '../../../domain/entities/progress_note.dart';
 
 abstract class DashboardEvent
     extends Equatable {
@@ -50,4 +51,18 @@ class DeleteActivityEvent
 
   @override
   List<Object?> get props => [activityId];
+}
+
+class AddProgressNoteEvent
+    extends DashboardEvent {
+  final ProgressNote note;
+
+  const AddProgressNoteEvent(
+    this.note,
+  );
+
+  @override
+  List<Object> get props => [
+        note,
+      ];
 }
