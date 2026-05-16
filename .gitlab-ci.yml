@@ -1,0 +1,27 @@
+on:
+  push:
+    - workflows: [flutter-ci]
+      filter:
+        branches: ["main", "develop"]
+  pull_request:
+    - workflows: [flutter-ci]
+      filter:
+        source_branches: ["feature/*", "fix/*"]
+        target_branches: ["main"]
+
+workflows:
+  flutter-ci:
+    tasks:
+      - name: flutter-tests
+
+tasks:
+  - name: flutter-tests
+    cubes:
+      - name: setup-and-test
+        image: subfuzion/flutter:stable
+        script:
+          - flutter pub get
+          - flutter analyze lib test --no-version-check --fatal-warnings
+          - flutter test --exclude-tags=integration --no-version-check
+          - flutter test --coverage --exclude-tags=integration --no-version-check
+          - echo "Coverage report generated"

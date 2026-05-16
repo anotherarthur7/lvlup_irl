@@ -1,0 +1,50 @@
+lvlup_irl/
+├── android/                      # Android-специфичные файлы
+├── ios/                          # iOS-специфичные файлы (опционально)
+├── lib/
+│   ├── main.dart                 # Точка входа
+│   ├── core/                     # Ядро приложения
+│   │   ├── constants/            # Константы
+│   │   ├── themes/               # Темы (светлая/темная)
+│   │   ├── di/                   # Dependency Injection (get_it)
+│   │   └── utils/                # Утилиты (date, duration)
+│   ├── data/                     # Слой данных
+│   │   ├── datasources/          # Источники данных
+│   │   │   └── local/
+│   │   │       ├── activity_local_datasource.dart
+│   │   │       └── time_entry_local_datasource.dart
+│   │   ├── models/               # Модели данных (Hive адаптеры)
+│   │   │   ├── activity_model.dart
+│   │   │   └── time_entry_model.dart
+│   │   └── repositories/         # Реализации репозиториев
+│   │       ├── activity_repository_impl.dart
+│   │       └── time_entry_repository_impl.dart
+│   ├── domain/                   # Бизнес-слой
+│   │   ├── entities/             # Сущности (чистые Dart объекты)
+│   │   │   ├── activity.dart
+│   │   │   └── time_entry.dart
+│   │   ├── repositories/         # Интерфейсы репозиториев
+│   │   │   ├── activity_repository.dart
+│   │   │   └── time_entry_repository.dart
+│   │   └── usecases/             # Сценарии использования
+│   │       ├── activity/
+│   │       │   ├── add_activity_usecase.dart
+│   │       │   ├── get_activities_usecase.dart
+│   │       │   └── delete_activity_usecase.dart
+│   │       └── time_entry/
+│   │           ├── add_time_entry_usecase.dart
+│   │           └── get_today_entries_usecase.dart
+│   └── presentation/             # Слой представления
+│       ├── blocs/                # BLoC/Cubit
+│       │   └── dashboard/
+│       │       ├── dashboard_cubit.dart
+│       │       └── dashboard_state.dart
+│       └── pages/                # Экраны
+│           └── dashboard/
+│               ├── dashboard_page.dart
+│               └── widgets/
+│                   ├── quick_add_grid.dart
+│                   └── today_summary.dart
+├── test/                         # Юнит-тесты
+├── pubspec.yaml                  # Зависимости
+└── analysis_options.yaml         # Линтер

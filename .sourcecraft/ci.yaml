@@ -1,0 +1,26 @@
+on:
+  push:
+    - workflows: [flutter-ci]
+      filter:
+        branches: ["main", "develop"]
+
+workflows:
+  flutter-ci:
+    tasks:
+      - name: ci
+
+tasks:
+  - name: ci
+    cubes:
+      - name: test
+        script:
+          - echo "Starting CI..."
+          - apt-get update && apt-get install -y curl git unzip
+          - git clone https://github.com/flutter/flutter.git --depth 1 -b stable flutter
+          - export PATH="$PATH:$PWD/flutter/bin"
+          - flutter config --no-analytics
+          - flutter doctor
+          - flutter pub get
+          - flutter analyze lib test --no-version-check --fatal-warnings
+          - flutter test --exclude-tags=integration --no-version-check
+          - echo "CI completed successfully"
